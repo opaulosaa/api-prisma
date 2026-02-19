@@ -13,9 +13,31 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id Int @id @default(autoincrement())
-  email String @unique
-  name String?
-  password String @default("mudar_depois")
+model Person {
+  id          String   @id @default(uuid()) @db.Uuid
+  fullName    String   @map("nome") @db.VarChar(255)
+  email       String   @unique @db.VarChar(255)
+  phone       String   @map("telefone") @db.VarChar(20)
+  description String?  @map("descricao") @db.VarChar(500)
+  password    String   @map("senha") @db.VarChar(255)
+
+  // Relacionamento: Uma pessoa pode ter várias ofertas
+  knowledges  Knowledge[]
+
+  @@map("pessoas")
+}
+
+// Entidade Conhecimentos: Armazena as ofertas cadastradas
+model Knowledge {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String   @map("titulo") @db.VarChar(255)
+  description String   @map("descricao") @db.VarChar(1000)
+  category    String   @map("categoria") @db.VarChar(100)
+  level       String   @map("nivel") @db.VarChar(50)
+
+  // Relacionamento: Referência à pessoa responsável
+  personId    String   @map("pessoa_id") @db.Uuid
+  person      Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@map("conhecimentos")
 }
