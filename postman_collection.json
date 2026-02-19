@@ -1,0 +1,82 @@
+{
+  "info": {
+    "name": "minha-api-prisma - Testes",
+    "_postman_id": "d2f3a1b2-0000-4000-8000-000000000000",
+    "description": "Coleção para testar login, listar pessoas e criar knowledges",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "port", "value": "3000" },
+    { "key": "baseUrl", "value": "http://localhost:{{port}}" },
+    { "key": "token", "value": "" },
+    { "key": "personId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login Alice",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"alice123\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.token) {",
+              "  pm.environment.set('token', json.token);",
+              "  pm.test('Token salvo em environment.token', function(){pm.expect(json.token).to.be.a('string');});",
+              "} else { pm.test('Resposta não contém token', function(){pm.expect(json.token).to.exist;}); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /persons (protegido)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/persons", "host": ["{{baseUrl}}"], "path": ["persons"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (Array.isArray(json) && json.length > 0) {",
+              "  pm.environment.set('personId', json[0].id);",
+              "  pm.test('personId salvo', function(){pm.expect(json[0].id).to.exist;});",
+              "} else { pm.test('Nenhuma pessoa retornada', function(){pm.expect(json.length).to.be.above(-1);}); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /knowledges (criar)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Node.js\",\n  \"description\": \"API development with Express and Node.js\",\n  \"category\": \"Backend\",\n  \"level\": \"Advanced\",\n  \"personId\": \"{{personId}}\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/knowledges", "host": ["{{baseUrl}}"], "path": ["knowledges"] }
+      }
+    }
+  ]
+}

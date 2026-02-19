@@ -93,3 +93,34 @@ Isso garante que o comando require('@prisma/client') aponte corretamente para os
 
 4. Gerenciamento de Tipos e Ambiente
 Devido ao uso de arquivos de configuração em TypeScript (.ts), adicionamos as definições de tipo do Node (@types/node) e garantimos o carregamento absoluto do arquivo .env via path e dotenv dentro da configuração do Prisma.
+ 
+Postman - Coleção de Testes
+--------------------------------
+Incluí uma coleção Postman pronta no projeto para facilitar os testes de autenticação, listagem de pessoas e criação de conhecimentos.
+
+- Arquivo: postman_collection.json (na raiz do projeto)
+- Como usar:
+  1. Em Postman, vá em File → Import → selecione [postman_collection.json](postman_collection.json).
+  2. Ajuste a variável `port` da coleção para o valor de `PORT` do seu `.env` (ex.: `3000`).
+  3. Execute as requisições na ordem recomendada:
+     - `Login Alice` — faz login com `alice@example.com` / `alice123` e salva `token` em Environment.
+     - `GET /persons (protegido)` — usa o `token` para listar pessoas e salva `personId` da primeira pessoa.
+     - `POST /knowledges (criar)` — cria um conhecimento usando `personId` salvo.
+
+- Observações:
+  - A rota `POST /knowledges` não exige token, mas precisa de um `personId` válido.
+  - Se preferir, use `POST /persons` para criar uma pessoa e então obter o `id` retornado.
+
+Exemplos rápidos (cURL)
+-----------------------
+Login:
+```bash
+curl -X POST http://localhost:3000/login -H "Content-Type: application/json" -d '{"email":"alice@example.com","password":"alice123"}'
+```
+
+Criar knowledge (ex.: com personId obtido):
+```bash
+curl -X POST http://localhost:3000/knowledges -H "Content-Type: application/json" -d '{"title":"Node.js","description":"API development","category":"Backend","level":"Advanced","personId":"<PERSON_ID>"}'
+```
+
+Se quiser, posso commitar e subir essa alteração para o repositório remoto agora.
